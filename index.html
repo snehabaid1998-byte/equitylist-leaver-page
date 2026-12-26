@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The leaver's page: a concept for EquityList</title>
+<meta name="description" content="A working prototype that helps departing employees decide on their vested options before the window closes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17142b;--soft:#5d5972;--line:#dedbe8;--bg:#f5f4f9;--card:#fff;--acc:#4f38e0;--tint:#ebe8fd;--warn:#a13d0c;--warnbg:#fdeee4;--ok:#17694a;--okbg:#e3f4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Geist,system-ui,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:1080px;margin:0 auto;padding:0 24px}a{color:var(--acc);text-underline-offset:3px}
+header{padding:22px 0;font-size:15px;color:var(--soft)}header .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(34px,5.4vw,58px);line-height:1.06;letter-spacing:-.03em;margin:44px 0 20px;max-width:20ch;text-wrap:balance}
+h2{font-size:clamp(25px,3vw,33px);line-height:1.15;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 14px;max-width:64ch}.lead{font-size:20px;color:var(--soft)}.lead b{color:var(--ink);font-weight:600}
+section{padding:52px 0}.num{font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border-radius:9px;border:1px solid var(--line);background:#fff;padding:9px 16px}
+button:hover{border-color:var(--acc)}:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}.pri:hover{background:#3f2bc0}.pri:disabled{background:#8d88a3;border-color:#8d88a3;cursor:default}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px;margin:0}
+.proto{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.time{padding:18px 24px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 24px;align-items:center}.time label{font-weight:600}.time small{grid-column:1/-1;color:var(--soft);font-size:15px}
+.tabs{display:flex;border-bottom:1px solid var(--line);padding:0 16px;gap:4px}.tabs button{border:0;border-radius:0;background:none;padding:13px 10px;color:var(--soft);border-bottom:3px solid transparent}.tabs button[aria-selected=true]{color:var(--ink);font-weight:600;border-color:var(--acc)}
+.pane{padding:30px 24px}.two{display:grid;grid-template-columns:1.1fr 1fr;gap:40px}
+.big{font-size:clamp(38px,5vw,54px);font-weight:650;letter-spacing:-.035em;line-height:1.05;margin:0 0 8px}.late .big{color:var(--warn)}
+.bar{height:10px;border-radius:5px;background:var(--tint);margin:18px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}.late .bar i{background:var(--warn)}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--soft);margin-bottom:24px}
+dl{margin:18px 0;border-top:1px solid var(--line)}dl div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--line)}dt{color:var(--soft)}dd{margin:0;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}dl .t dt,dl .t dd{color:var(--ink);font-weight:650}
+.note{background:var(--tint);border-radius:10px;padding:14px 16px;font-size:16px;margin:0 0 14px}.note.w2{background:var(--warnbg)}.note.g{background:var(--okbg)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.fld{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:12px 24px;font-size:15px;margin-top:14px;align-items:center}.opts select{min-height:40px;border:1px solid var(--line);border-radius:8px;background:#fff;padding:4px 8px}.opts input{width:20px;height:20px;accent-color:var(--acc);vertical-align:-4px;margin:0 6px 0 0}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:16px}th{text-align:left;font-weight:600;color:var(--soft);font-size:15px}td,th{padding:12px 14px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}td button{min-height:38px;padding:5px 12px;font-size:15px}
+.st{display:inline-block;padding:2px 9px;border-radius:6px;font-size:15px;background:var(--bg)}.st.b{background:var(--warnbg);color:var(--warn)}.st.g{background:var(--okbg);color:var(--ok)}
+.msg{white-space:pre-line;border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:18px;max-width:62ch}
+.facts{display:grid;gap:22px;margin-top:22px}.facts>div{display:grid;grid-template-columns:170px 1fr;gap:20px;border-top:1px solid var(--line);padding-top:16px}.facts p{margin:0}.facts span{color:var(--soft)}
+ul{padding-left:20px;max-width:66ch;margin:0}li{margin-bottom:9px}footer{border-top:1px solid var(--line);padding:26px 0 50px;color:var(--soft);font-size:15px}[hidden]{display:none!important}
+@media(max-width:760px){.two{grid-template-columns:1fr;gap:26px}.time{grid-template-columns:1fr}.facts>div{grid-template-columns:1fr;gap:3px}section{padding:38px 0}h1{margin-top:24px}.w{padding:0 18px}.pane,.time{padding-left:18px;padding-right:18px}
+#adm thead{display:none}#adm tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}#adm td{border:0;padding:0}#adm td.n:nth-child(3){text-align:left}#adm td:nth-child(4){text-align:right}}
+</style></head><body>
+<header><div class="w"><span>Unsolicited concept for EquityList by Sneha Baid</span><a href="https://snehabaid1998-byte.github.io/">Portfolio</a></div></header>
+<main><div class="w">
+<h1>Help leavers decide before their options lapse</h1>
+<p class="lead">When someone resigns, a clock starts on their vested options. To keep them they need to know <b>the date, the full cost and what happens if they do nothing</b>. Your release notes describe <a href="https://www.equitylist.co/product-updates/upgraded-tools-for-when-employees-exit">an exit email and letter</a> that summarize vested units. This page adds the decision.</p>
+<p>Try it: move the date, set a budget, then switch to the admin's side. All people and figures in it are made up.</p>
+</div>
+<section style="padding-top:22px"><div class="w"><div class="proto">
+<div class="time"><label for="day">Today is <span id="today" class="num"></span></label><input id="day" type="range" min="0" max="92" value="62"><small>Drag to move through Aarav's 90-day window.</small></div>
+<div class="tabs" role="tablist" aria-label="Whose view"><button role="tab" id="t1" aria-controls="emp" aria-selected="true">What Aarav sees</button><button role="tab" id="t2" aria-controls="adm" aria-selected="false" tabindex="-1">What the admin sees</button></div>
+<div class="pane" id="emp" role="tabpanel" aria-labelledby="t1"><div class="two">
+<div id="left"><p class="big num" id="cd"></p><p id="cdt"></p><div class="bar"><i id="bar"></i></div><div class="ends"><span>Left 30 Nov 2026</span><span>Closes 28 Feb 2027</span></div>
+<p>You can buy <b>2,400 shares</b> at <b>₹50</b> each. The company last valued them at ₹420.</p>
+<p id="idle">If you do nothing, you lose the right to buy them. You won't owe anything for them.</p>
+<div class="note w2" id="defer" hidden><b>Leaving also ends your earlier tax deferral.</b> You bought 400 shares last year and postponed the tax. About <b id="dv"></b> of it now falls due, whatever you decide here. Ask finance for the exact date.</div></div>
+<div id="right"><div id="choose"><div class="fld"><label for="bud">How much could you put in?</label><span class="num" id="bv"></span></div>
+<input id="bud" type="range" min="0" max="398000" step="2000" value="200000">
+<dl aria-live="polite"><div><dt id="l1"></dt><dd id="c1"></dd></div><div><dt>Income tax, due when you buy</dt><dd id="c2"></dd></div><div class="t"><dt>You pay in total</dt><dd id="c3"></dd></div></dl>
+<div class="note" id="be"></div>
+<div class="opts"><span>Example settings:</span><label>Tax rate <select id="rate"><option value=".104">10.4%</option><option value=".208">20.8%</option><option value=".26">26%</option><option value=".312" selected>31.2%</option></select></label><label><input type="checkbox" id="dc">Has an earlier tax deferral</label></div>
+<div class="acts"><button class="pri" id="buy"></button><button id="let">Let them go</button><button id="ask">Ask a question</button></div></div>
+<div id="done" tabindex="-1" hidden><h2 id="dh"></h2><p id="dp"></p><button id="undo">Change my answer</button></div></div>
+</div></div>
+<div class="pane" id="adm" role="tabpanel" aria-labelledby="t2" hidden><h2 id="ah"></h2><p>Sorted by who runs out of time first.</p><div class="scroll"><table><thead><tr><th>Name</th><th class="n">Vested options</th><th class="n">Time left</th><th>Where they are</th><th><span style="position:absolute;clip-path:inset(50%)">Action</span></th></tr></thead><tbody id="rows"></tbody></table></div><div id="msg" class="msg" aria-live="polite" hidden></div></div>
+</div></div></section>
+
+<section><div class="w"><h2>In this example, the tax costs more than the shares</h2>
+<p>Aarav's 2,400 shares cost ₹1,20,000. The tax on buying them is about ₹2,77,000, because tax applies to the gap between ₹50 and ₹420 even though Aarav may not be able to sell for years. A summary of vested units doesn't warn about that.</p>
+<p>So the page starts with a budget. It works out how many shares that money covers with tax included, and the sale price needed to get it back.</p></div></section>
+
+<section><div class="w"><h2>Why I think this matters to you now</h2><div class="facts">
+<div><span>August 2022</span><p>Kashish told <a href="https://sacra.com/research/kashish-sharma-equitylist-cap-table-esop-management/">Sacra</a> that high-earning employees, especially engineers, often don't value stock because they don't understand it.</p></div>
+<div><span>August and October 2026</span><p>You let companies set the exercise window <a href="https://www.equitylist.co/product-updates/customize-exercise-periods-by-employee-tenure">by tenure</a> or <a href="https://www.equitylist.co/product-updates/let-leavers-exercise-until-their-grants-expiry-date">run it to grant expiry</a>. That is fairer, and it means two leavers can have different deadlines.</p></div>
+<div><span>October 2026</span><p>You let employees <a href="https://www.equitylist.co/product-updates/pay-for-an-exercise-in-parts-not-all-at-once">pay in parts</a>, noting that large tax dues make it hard to pay in one go.</p></div>
+<div><span>December 2026</span><p>Admins can now see <a href="https://www.equitylist.co/product-updates/see-who-wants-to-exercise-or-surrender-and-since-when">who registered interest</a>, including people who did so after leaving. The people who never respond are the ones still missing.</p></div></div></div></section>
+
+<section><div class="w"><h2>What it adds to what you have</h2><div class="scroll"><table><thead><tr><th>You already have</th><th>This adds</th></tr></thead><tbody>
+<tr><td>Exit email and letter with vested units</td><td>A deadline, and what happens if they do nothing</td></tr>
+<tr><td>Cost and tax breakdown on an exercise request</td><td>The same math before they commit, starting from what they can afford</td></tr>
+<tr><td>A list of people who said they're interested</td><td>A list of people who haven't answered, by days left</td></tr></tbody></table></div></div></section>
+
+<section><div class="w"><h2>How I'd test it</h2><p>Pick one customer with regular exits. Send new leavers this page with their exit letter and compare them with that customer's earlier leavers.</p><ul>
+<li><b>Main measure:</b> the share of leavers who record a decision, either way, before their window closes.</li>
+<li><b>Watch:</b> questions sent to the admin per leaver. If those rise, the page isn't clear enough.</li>
+<li><b>Not a goal:</b> more people exercising. Letting options go can be the right choice.</li></ul></div></section>
+
+<section><div class="w"><h2>What I don't know</h2><ul>
+<li>I haven't used your product from the inside. This is based on your public release notes, so part of it may already exist.</li>
+<li>I have no figures on how many leavers let options lapse by accident. I'd ask you for that first. If it's rare, this isn't worth building.</li>
+<li>The tax is simplified: the gap between the company's valuation and the exercise price, times one rate, without surcharge. The 60-month deferral ending when someone leaves comes from <a href="https://www.caclubindia.com/articles/esop-for-foreign-owned-indian-subsidiaries-tax-deferral-extended-to-60-months-in-2026-55829.asp">CAclubindia</a> and <a href="https://echai.ventures/wealth/wealth-esops/can-i-defer-the-tax-on-my-esops-because-my-company-is-dpiit">eChai</a>. I haven't checked it against the Act. A tax adviser should review the wording before anyone relies on it.</li></ul></div></section></main>
+<footer><div class="w">Independent work, not commissioned by or affiliated with EquityList. Not tax or investment advice. December 2026.</div></footer>
+<script>
+const $=i=>document.getElementById(i),S=50,F=420,V=2400,D=864e5,L=Date.UTC(2026,10,30),END=L+90*D;
+const rs=n=>"₹"+Math.round(n).toLocaleString("en-IN"),nf=n=>n.toLocaleString("en-IN"),dt=t=>new Date(t).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}),pl=(n,w)=>n+" "+w+(n===1?"":"s");
+let choice=null,shares=0;
+const P=[["Meera S.",Date.UTC(2026,10,9),90,1150,"Opened, no decision"],["Kabir R.",Date.UTC(2026,11,14),90,600,"Not opened"],["Isha T.",Date.UTC(2026,10,20),90,3200,"Buying all"],["Dev P.",Date.UTC(2026,11,31),60,420,"Letting go"],["Nisha K.",Date.UTC(2026,11,4),1460,5100,"Opened, no decision"]];
+function calc(){const r=+$("rate").value,per=S+r*(F-S);return{r,per,n:Math.min(V,Math.floor(+$("bud").value/per))}}
+function draw(){const now=L+ +$("day").value*D,left=Math.round((END-now)/D),c=calc(),gone=left<0;
+$("today").textContent=dt(now);$("day").setAttribute("aria-valuetext",dt(now));
+$("cd").textContent=gone?"Window closed":left===0?"Last day":pl(left,"day")+" left";$("cdt").textContent=gone?(choice==="buy"?"You asked to buy before the deadline.":"The window closed on 28 February 2027."):"Decide by 28 February 2027.";
+$("left").className=left<=14?"late":"";$("bar").style.width=Math.max(0,left/90*100)+"%";
+$("bv").textContent=rs($("bud").value);$("bud").setAttribute("aria-valuetext",rs($("bud").value));$("l1").textContent=nf(c.n)+" shares at ₹50";$("c1").textContent=rs(c.n*S);$("c2").textContent=rs(c.n*c.r*(F-S));$("c3").textContent=rs(c.n*c.per);
+$("be").innerHTML=c.n?"You'd need to sell at <b>₹"+Math.ceil(c.per)+" or more per share</b> to get your money back, before tax on the sale. There may be no chance to sell for years, and the price can fall.":"Move the slider to see how many shares your money covers.";
+$("buy").textContent=c.n?"Buy "+nf(c.n)+" shares":"Buy shares";$("buy").disabled=!c.n||gone;$("let").disabled=gone;
+$("idle").hidden=!!choice||gone;$("defer").hidden=!$("dc").checked;$("dv").textContent=rs(400*(300-S)*c.r);
+$("choose").hidden=!!choice||gone;$("done").hidden=!choice&&!gone;$("undo").hidden=gone;
+if(gone&&!choice){$("dh").textContent="These options have lapsed";$("dp").textContent="No decision was recorded in time. If you think that's wrong, contact your former company's equity team."}
+if(choice==="buy"){$("dh").textContent="Request sent for "+nf(shares)+" shares";$("dp").textContent="Your company will confirm the final tax and how to pay. You don't own the shares until payment is complete."}
+if(choice==="let"){$("dh").textContent="You're letting these go";$("dp").textContent=gone?"The options have ended and you owe nothing for them.":"You owe nothing for them. You can change your mind until 28 February 2027."}
+if(choice==="ask"){$("dh").textContent=gone?"These options have lapsed":"Your question is with the equity team";$("dp").textContent=gone?"Your question didn't pause the deadline.":"Asking doesn't pause the deadline. It's still 28 February 2027."}
+admin(now)}
+function admin(now){const me={buy:"Buying "+nf(shares),let:"Letting go",ask:"Asked a question"}[choice]||"Opened, no decision";
+const a=[["Aarav M.",L,90,V,me],...P].filter(p=>p[1]<=now).map(p=>{const left=Math.round((p[1]+p[2]*D-now)/D),ok=/^(Buying|Letting)/.test(p[4]);return{n:p[0],v:p[3],end:p[1]+p[2]*D,left,ok,s:left<0&&!ok?"Lapsed, no decision":p[4]}}).sort((x,y)=>(x.ok-y.ok)||((x.left<0)-(y.left<0))||x.left-y.left);
+const w=a.filter(x=>!x.ok&&x.left>=0),soon=w.filter(x=>x.left<=30).length;
+$("ah").textContent=soon?(soon===1?"1 person has":soon+" people have")+" 30 days or less and no decision":w.length?"Nobody undecided is close to a deadline":"Everyone has decided or run out of time";
+$("rows").innerHTML=a.map(x=>`<tr><td><b>${x.n}</b></td><td class="n">${nf(x.v)}<span class="m"> options</span></td><td class="n">${x.left<0?"Closed":x.left>365?"Until "+dt(x.end):x.left===0?"Last day":pl(x.left,"day")}</td><td><span class="st ${x.ok?"g":x.left<=30?"b":""}">${x.s}</span></td><td>${!x.ok&&x.left>=0?`<button data-n="${x.n}" data-e="${x.end}" data-v="${x.v}">Write reminder<span style="position:absolute;clip-path:inset(50%)"> to ${x.n}</span></button>`:""}</td></tr>`).join("")}
+$("rows").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=dt(+b.dataset.e);$("msg").hidden=false;$("msg").textContent=`Hi ${b.dataset.n.split(" ")[0]},\n\nYour right to buy ${nf(+b.dataset.v)} shares ends on ${d}. If you do nothing, it ends and you owe nothing for it.\n\nYour page shows what buying some or all of them would cost, including tax. Either choice is fine. We'd just like you to make it before the date.`;$("msg").scrollIntoView({block:"nearest"})};
+["day","bud"].forEach(i=>$(i).oninput=()=>{$("msg").hidden=true;draw()});["rate","dc"].forEach(i=>$(i).onchange=draw);
+const pick=c=>()=>{shares=calc().n;choice=c;draw();$("done").focus()};$("buy").onclick=pick("buy");$("let").onclick=pick("let");$("ask").onclick=pick("ask");$("undo").onclick=()=>{choice=null;draw();$("buy").focus()};
+const tab=k=>{["t1","t2"].forEach((t,i)=>{$(t).setAttribute("aria-selected",i===k);$(t).tabIndex=i===k?0:-1;$(["emp","adm"][i]).hidden=i!==k})};
+$("t1").onclick=()=>tab(0);$("t2").onclick=()=>tab(1);document.querySelector(".tabs").onkeydown=e=>{if(/^Arrow(Left|Right)$/.test(e.key)){const k=$("t1").getAttribute("aria-selected")==="true"?1:0;tab(k);$(k?"t2":"t1").focus()}};
+draw();
+</script>
+<style>.m{display:none}@media(max-width:760px){.m{display:inline}}#done:focus{outline:none}@media(min-width:761px){#adm td:nth-child(4),#adm th:nth-child(4){padding-left:22px}}</style></body></html>
